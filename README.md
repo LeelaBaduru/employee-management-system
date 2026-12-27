@@ -8,9 +8,11 @@ The application provides a small REST API for:
 
 - retrieving all employees
 - creating an employee
+- updating an employee
+- deleting an employee
 - checking a simple service-backed greeting endpoint
 
-The project is currently a backend API only. It does not include a frontend, authentication, Swagger, update/delete endpoints, or a Docker configuration.
+The project is currently a backend API only. It does not include a frontend, authentication, Swagger, or a Docker configuration.
 
 ## Technologies used
 
@@ -29,6 +31,8 @@ The project is currently a backend API only. It does not include a frontend, aut
 - Hello endpoint
 - Retrieve all employees
 - Create an employee
+- Update an employee
+- Delete an employee
 - Automatic table/update behavior configured through JPA
 - PostgreSQL database connection
 
@@ -199,13 +203,57 @@ Example response:
 
 The request body does not need to contain `id` because JPA generates the ID automatically.
 
+### Update an employee
+
+**PUT** `/employees/{id}`
+
+Replace the employee's name, email, and department for the specified ID. Send all three fields in the request body:
+
+```http
+PUT http://localhost:8080/employees/1
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "John Smith",
+  "email": "john.smith@gmail.com",
+  "department": "Engineering"
+}
+```
+
+An existing employee is returned as JSON with HTTP `200 OK`. If the ID does not exist, the API returns HTTP `404 Not Found` with a message such as `Employee with ID 999 not found`.
+
+### Delete an employee
+
+**DELETE** `/employees/{id}`
+
+```http
+DELETE http://localhost:8080/employees/1
+```
+
+A successful deletion returns HTTP `204 No Content` with no response body. If the ID does not exist, the API returns HTTP `404 Not Found` with a message such as `Employee with ID 999 not found`.
+
 ## Testing with Postman
 
-1. Start PostgreSQL and the Spring Boot application.
-2. Open Postman.
-3. Select the HTTP method and enter the complete URL.
-4. For `POST /employees`, select **Body → raw → JSON** and enter the JSON example above.
-5. Send the request and inspect the status code and response body.
+Start PostgreSQL and the Spring Boot application, then create an employee with `POST /employees` or identify an existing ID using `GET /employees`.
+
+In Postman, choose the method and URL below. For PUT, select **Body → raw → JSON**, enter the update JSON shown above, and set `Content-Type` to `application/json`.
+
+| Test | Method and URL | Expected result |
+|---|---|---|
+| Update an existing employee | `PUT http://localhost:8080/employees/1` | `200 OK` and updated employee JSON |
+| Update a missing employee | `PUT http://localhost:8080/employees/999` | `404 Not Found` and an error message |
+| Delete an existing employee | `DELETE http://localhost:8080/employees/1` | `204 No Content` |
+| Delete a missing employee | `DELETE http://localhost:8080/employees/999` | `404 Not Found` and an error message |
+
+Use an ID that exists in your database for successful requests; `1` and `999` are examples. After PUT, use `GET /employees` or query PostgreSQL to confirm the updated values. After DELETE, confirm that the row is gone:
+
+```sql
+SELECT id, name, email, department FROM employee;
+```
+
+The table name follows the JPA/Hibernate naming configuration in your environment. To verify a specific record, add `WHERE id = 1` to the query. A deleted ID should return no row.
 
 To test `GET /hello`, use a GET request with no body. To test `GET /employees`, use a GET request with no body.
 
@@ -213,8 +261,6 @@ To test `GET /hello`, use a GET request with no body. To test `GET /employees`, 
 
 These features are planned ideas only and are not implemented in the current project:
 
-- `PUT /employees/{id}` to update an employee
-- `DELETE /employees/{id}` to delete an employee
 - `GET /employees/{id}` to retrieve one employee
 - Bean Validation for required fields and email format
 - Exception handling and custom error responses
