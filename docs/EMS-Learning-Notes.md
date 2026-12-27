@@ -101,7 +101,7 @@ This service:
 - updates an existing employee by finding it with `findById()`, changing its name, email, and department, and saving it
 - deletes an existing employee after finding it with `findById()`
 
-Some sample in-memory employee code is commented out. The active `getAllEmployees()` implementation reads records from PostgreSQL through the repository.
+The active `getAllEmployees()` implementation reads records from PostgreSQL through the repository.
 
 ### `EmployeeController`
 

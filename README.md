@@ -1,6 +1,6 @@
 # Employee Management System
 
-A beginner-friendly Spring Boot application for managing employee records. It demonstrates the basic structure of a REST API with Spring Data JPA and PostgreSQL.
+A Spring Boot REST API for managing employee records with Spring Data JPA and PostgreSQL.
 
 ## Project overview
 
